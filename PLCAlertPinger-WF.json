@@ -1,0 +1,442 @@
+{
+  "name": "PLCAlertPinger-WF",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        -240
+      ],
+      "id": "fe8168e3-8e25-4bde-9968-d8739b350e69",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/pickup/TemperatureAlert.json",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        -144
+      ],
+      "id": "cb5a9eda-f5d8-4c6a-8522-53ebcadb33ea",
+      "name": "Read/Write Files from Disk",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "parsedAlertData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "cb4c8169-5554-4e25-9c30-4ace8bf4317d",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "={{\"parsedAlertData\"}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        416,
+        16
+      ],
+      "id": "9e2a074c-8bb6-419f-ab47-2db726b96c3f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"Error Message\": \"{{$json.status}}\",\n  \"Error Code\": \"{{$json.statusCode}}\",\n\"Error Details\": \"{{$json.error.details}}\",\n\"Error Details Code\": \"{{$json.error.code}}\",\n\"Error Field\": \"{{$json.error.field}}\"\n\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        96
+      ],
+      "id": "153c679e-e28a-4b30-908a-fb66710331e8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "target_email@gmail.com",
+        "subject": "=Temp. alert for PLC #A01",
+        "message": "=Alert details; \n\nError Field: {{ $json['Error Field'] }}\nError Message: {{ $json['Error Message'] }}\nError Details:  {{ $json['Error Details'] }}\nError Code:  {{ $json['Error Code'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        176
+      ],
+      "id": "26ccbd48-499a-4768-816b-c2e90a86c853",
+      "name": "Send a message",
+      "webhookId": "1a44dccc-20d7-4788-a407-8c8dc783050a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vqHJqMNVjphK36bf",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-02-19T10:46:31.666-05:00",
+          "Readable date": "February 19th 2026, 10:46:31 am",
+          "Readable time": "10:46:31 am",
+          "Day of week": "Thursday",
+          "Year": "2026",
+          "Month": "February",
+          "Day of month": "19",
+          "Hour": "10",
+          "Minute": "46",
+          "Second": "31",
+          "Timezone": "America/New_York (UTC-05:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Extract from File": [
+      {
+        "json": {
+          "parsedAlertData": [
+            {
+              "status": "error",
+              "statusCode": 421,
+              "message": "Invalid data",
+              "error": {
+                "code": "INVALID_DATA",
+                "details": "Temperature out of defined limits",
+                "field": "Temperature"
+              },
+              "meta": {
+                "timestamp": "2026-01-15T06:12:14Z",
+                "requestId": "req-xyz789"
+              }
+            },
+            {
+              "status": "error",
+              "statusCode": 404,
+              "message": "Resource not found",
+              "error": {
+                "code": "RESOURCE_NOT_FOUND",
+                "details": "User with ID 99999 does not exist",
+                "field": "userId"
+              },
+              "meta": {
+                "timestamp": "2026-02-11T12:09:09Z",
+                "requestId": "req-xyz789"
+              }
+            },
+            {
+              "status": "warning",
+              "statusCode": 100,
+              "message": "sensor response intermittent",
+              "error": {
+                "code": "SENSOR_WARNING",
+                "details": "Sensor response out of bounds",
+                "field": "Sensor"
+              },
+              "meta": {
+                "timestamp": "2025-11-24T12:11:00Z",
+                "requestId": "req-xyz789"
+              }
+            },
+            {
+              "status": "information",
+              "statusCode": 102,
+              "message": "System Restarted",
+              "error": {
+                "code": "SYSTEM_RESTARTED",
+                "details": "System was restarted manually",
+                "field": "system"
+              },
+              "meta": {
+                "timestamp": "2025-11-24T12:14:00Z",
+                "requestId": "req-xyz789"
+              }
+            },
+            {
+              "status": "error",
+              "statusCode": 500,
+              "message": "Tag data invalid",
+              "error": {
+                "code": "TAG_DATA_INVALID",
+                "details": "Tag data is outdated",
+                "field": "TAG"
+              },
+              "meta": {
+                "timestamp": "2025-07-09T19:00:00Z",
+                "requestId": "req-xyz789"
+              }
+            }
+          ]
+        },
+        "binary": {},
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Split Out": [
+      {
+        "json": {
+          "status": "error",
+          "statusCode": 421,
+          "message": "Invalid data",
+          "error": {
+            "code": "INVALID_DATA",
+            "details": "Temperature out of defined limits",
+            "field": "Temperature"
+          },
+          "meta": {
+            "timestamp": "2026-01-15T06:12:14Z",
+            "requestId": "req-xyz789"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "status": "error",
+          "statusCode": 404,
+          "message": "Resource not found",
+          "error": {
+            "code": "RESOURCE_NOT_FOUND",
+            "details": "User with ID 99999 does not exist",
+            "field": "userId"
+          },
+          "meta": {
+            "timestamp": "2026-02-11T12:09:09Z",
+            "requestId": "req-xyz789"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "status": "warning",
+          "statusCode": 100,
+          "message": "sensor response intermittent",
+          "error": {
+            "code": "SENSOR_WARNING",
+            "details": "Sensor response out of bounds",
+            "field": "Sensor"
+          },
+          "meta": {
+            "timestamp": "2025-11-24T12:11:00Z",
+            "requestId": "req-xyz789"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "status": "information",
+          "statusCode": 102,
+          "message": "System Restarted",
+          "error": {
+            "code": "SYSTEM_RESTARTED",
+            "details": "System was restarted manually",
+            "field": "system"
+          },
+          "meta": {
+            "timestamp": "2025-11-24T12:14:00Z",
+            "requestId": "req-xyz789"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "status": "error",
+          "statusCode": 500,
+          "message": "Tag data invalid",
+          "error": {
+            "code": "TAG_DATA_INVALID",
+            "details": "Tag data is outdated",
+            "field": "TAG"
+          },
+          "meta": {
+            "timestamp": "2025-07-09T19:00:00Z",
+            "requestId": "req-xyz789"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Edit Fields": [
+      {
+        "json": {
+          "Error Message": "error",
+          "Error Code": "421",
+          "Error Details": "Temperature out of defined limits",
+          "Error Details Code": "INVALID_DATA",
+          "Error Field": "Temperature"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "Error Message": "error",
+          "Error Code": "404",
+          "Error Details": "User with ID 99999 does not exist",
+          "Error Details Code": "RESOURCE_NOT_FOUND",
+          "Error Field": "userId"
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "Error Message": "warning",
+          "Error Code": "100",
+          "Error Details": "Sensor response out of bounds",
+          "Error Details Code": "SENSOR_WARNING",
+          "Error Field": "Sensor"
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "Error Message": "information",
+          "Error Code": "102",
+          "Error Details": "System was restarted manually",
+          "Error Details Code": "SYSTEM_RESTARTED",
+          "Error Field": "system"
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "Error Message": "error",
+          "Error Code": "500",
+          "Error Details": "Tag data is outdated",
+          "Error Details Code": "TAG_DATA_INVALID",
+          "Error Field": "TAG"
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8fa2e4e8-a7b7-4c7b-b2b2-de4f1d1a4ce8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "23cca3ace4444f2e770924fb129de9ea760693cd966c573471619cf069c67e98"
+  },
+  "id": "qCKD8w5WQVIYfy6g",
+  "tags": []
+}
